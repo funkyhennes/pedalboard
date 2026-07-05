@@ -223,6 +223,8 @@ const PICKUPS = {
   noiseless:{label:'Noiseless SC', bright:.6, peakF:2800, peakDb:2.5, lp:7000}
 };
 const GUITARS = [
+  {id:'strat57av', maker:'Fender', model:'Am. Vintage ’57 Strat ’07 (2-Tone Sunburst)', pu:'single'},
+  {id:'stratwhite', maker:'Fender', model:'Stratocaster ’14 (White)', pu:'single'},
   {id:'strat62', maker:'Fender', model:'Stratocaster ’62', pu:'single'},
   {id:'strat55', maker:'Fender', model:'Stratocaster ’55', pu:'single'},
   {id:'tele', maker:'Fender', model:'Telecaster', pu:'single'},
@@ -268,7 +270,13 @@ const PEDAL_CATALOG = [
   {name:'Zvex Fuzz Factory', type:'fuzz', tweak:{drive:8.5, tone:6}},
   {name:'Boss DD-3 Digital Delay', type:'delay', tweak:{time:0.3}},
   {name:'Xotic EP Booster', type:'booster'},
-  {name:'Moog MF-101 Filter', type:'wah', tweak:{rate:1, q:9}}
+  {name:'Moog MF-101 Filter', type:'wah', tweak:{rate:1, q:9}},
+  {name:'Marshall Jackhammer JH-1', type:'distortion', tweak:{drive:6, tone:5.5}},
+  {name:'MXR Micro Amp', type:'booster', tweak:{gain:3}},
+  {name:'MXR Super Badass Variac Fuzz', type:'fuzz', tweak:{drive:6.5, tone:5.5}},
+  {name:'Line 6 FM4 Filter Modeler', type:'wah', tweak:{rate:1.2, q:8, depth:8}},
+  {name:'TC Electronic BonaFide Buffer', type:'booster', tweak:{gain:0, treble:0}},
+  {name:'Boss TU-3 Tuner', type:'booster', tweak:{gain:0, treble:0}}
 ];
 const AMPS = [
   {id:'jubilee', name:'Marshall Silver Jubilee 2555', gain:5.5, low:2, mid:3, high:2, drive:'brit'},
@@ -285,7 +293,7 @@ const AMPS = [
 ];
 const CABS = [
   {id:'g412', name:'Marshall 4×12 (Greenback)', lp:4200, peakF:2400, peakDb:4, hp:75},
-  {id:'v412', name:'4×12 (Vintage 30)', lp:4800, peakF:2900, peakDb:5, hp:75},
+  {id:'v412', name:'Marshall 1960AV 4×12 (Vintage 30)', lp:4800, peakF:2900, peakDb:5, hp:75},
   {id:'a212', name:'2×12 (Alnico Blue)', lp:5500, peakF:3200, peakDb:4, hp:85},
   {id:'j212', name:'Fender 2×12 (Jensen)', lp:5200, peakF:3400, peakDb:3, hp:80},
   {id:'d112', name:'1×12 (Deluxe)', lp:5000, peakF:3000, peakDb:3, hp:95},
@@ -403,6 +411,28 @@ if(!S){
 }
 S.customGuitars ||= []; S.customAmps ||= []; S.customCabs ||= [];
 S.chains.forEach(c=>{ if(c.refEra===undefined) c.refEra=''; });
+// Andis reales Board einmalig anlegen (Migration für bestehende Daten)
+if(!S.andisSeeded){
+  const board = {id:uid(), name:'Andis Board', guitarId:'strat57av', pickupOverride:'', pickupMod:'',
+    ampId:'jubilee', cabId:'v412', refEra:'sa', pedals:[
+      mkPedal('Boss TU-3 Tuner', true),
+      mkPedal('TC Electronic BonaFide Buffer', true),
+      mkPedal('Ibanez WH-10 V3', false),
+      mkPedal('MXR Super Badass Variac Fuzz', false),
+      mkPedal('Marshall Jackhammer JH-1', false),
+      mkPedal('Boss DS-2 Turbo Distortion', false),
+      mkPedal('MXR Micro Amp', false),
+      mkPedal('MXR Phase 90', false),
+      mkPedal('Line 6 FM4 Filter Modeler', false),
+      mkPedal('Boss CE-1 Chorus Ensemble', false),
+      mkPedal('Line 6 DL4 Delay', false),
+      mkPedal('EHX Holy Grail Reverb', false)
+    ]};
+  S.chains.unshift(board);
+  S.activeChainId = board.id;
+  S.andisSeeded = true;
+  save();
+}
 function save(){ try{ localStorage.setItem(LS_KEY, JSON.stringify(S)); }catch(e){} }
 const chain = () => S.chains.find(c=>c.id===S.activeChainId) || S.chains[0];
 const allGuitars = () => GUITARS.concat(S.customGuitars);
